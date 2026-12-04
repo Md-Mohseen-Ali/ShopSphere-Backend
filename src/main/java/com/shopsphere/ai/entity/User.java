@@ -63,6 +63,10 @@ public class User {
     @Column(name = "session_version")
     private Integer sessionVersion;
 
+    public void invalidateSessions() {
+        sessionVersion = (sessionVersion == null ? 0 : sessionVersion) + 1;
+    }
+
     @PrePersist
     protected void onCreate() {
         LocalDateTime now = LocalDateTime.now();
