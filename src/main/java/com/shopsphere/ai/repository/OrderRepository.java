@@ -11,6 +11,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.shopsphere.ai.entity.Order;
+import com.shopsphere.ai.enums.OrderStatus;
+import com.shopsphere.ai.enums.PaymentStatus;
 
 import jakarta.persistence.LockModeType;
 
@@ -31,9 +33,29 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     List<Order> findByUser_UserIdOrderByCreatedAtDesc(Long userId);
 
-    boolean existsByUser_UserIdAndItems_Product_ProductId(
-        Long userId,
-        Long productId
+    @Query("""
+        select case when count(o) > 0 then true else false end
+        from Order o
+        where o.user.userId = :userId
+          and o.status = :requiredOrderStatus
+          and exists (
+              select p.paymentId
+              from Payment p
+              where p.order = o
+                and p.status = :requiredPaymentStatus
+          )
+          and exists (
+              select i.orderItemId
+              from OrderItem i
+              where i.order = o
+                and i.product.productId = :productId
+          )
+        """)
+    boolean existsVerifiedPurchase(
+        @Param("userId") Long userId,
+        @Param("productId") Long productId,
+        @Param("requiredOrderStatus") OrderStatus requiredOrderStatus,
+        @Param("requiredPaymentStatus") PaymentStatus requiredPaymentStatus
     );
 
     Page<Order> findAllByOrderByCreatedAtDesc(Pageable pageable);
