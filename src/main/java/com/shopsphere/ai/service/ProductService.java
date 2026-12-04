@@ -23,7 +23,6 @@ import com.shopsphere.ai.repository.CategoryRepository;
 import com.shopsphere.ai.repository.ProductRepository;
 import com.shopsphere.ai.repository.ProductViewRepository;
 import com.shopsphere.ai.repository.UserRepository;
-import com.shopsphere.ai.service.image.ProductImageService;
 import com.shopsphere.ai.specification.ProductSpecification;
 
 import lombok.RequiredArgsConstructor;
@@ -35,7 +34,6 @@ public class ProductService {
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
     private final ProductMapper productMapper;
-    private final ProductImageService productImageService;
     private final ProductViewRepository productViewRepository;
     private final UserRepository userRepository;
 
@@ -64,12 +62,6 @@ public class ProductService {
                         )
                 );
 
-        String imageUrl =
-                productImageService.findImageUrl(
-                        request.getName(),
-                        category.getName()
-                );
-
         Product product = Product.builder()
                 .name(request.getName().trim())
                 .sku(sku)
@@ -83,7 +75,7 @@ public class ProductService {
                         request.getStockQuantity()
                 )
                 .category(category)
-                .imageUrl(imageUrl)
+                .imageUrl(cleanImageUrl(request.getImageUrl()))
                 .build();
 
         Product saved =
@@ -105,6 +97,20 @@ public class ProductService {
         }
 
         return description.trim();
+    }
+
+    private String cleanImageUrl(String imageUrl) {
+        if (imageUrl == null || imageUrl.isBlank()) {
+            return null;
+        }
+
+        String normalized = imageUrl.trim();
+        if (!normalized.startsWith("https://")
+                && !normalized.startsWith("http://")) {
+            throw new BadRequestException("Image URL must start with http:// or https://");
+        }
+
+        return normalized;
     }
 
     // =========================================================
@@ -136,15 +142,6 @@ public class ProductService {
         String productName =
                 request.getName().trim();
 
-        boolean imageNeedsRefresh =
-                product.getImageUrl() == null
-                        || product.getImageUrl().isBlank()
-                        || !product.getName()
-                                .equalsIgnoreCase(productName)
-                        || !product.getCategory()
-                                .getCategoryId()
-                                .equals(category.getCategoryId());
-
         product.setName(productName);
 
         product.setDescription(
@@ -161,16 +158,7 @@ public class ProductService {
 
         product.setCategory(category);
 
-        if (imageNeedsRefresh) {
-
-            String imageUrl =
-                    productImageService.findImageUrl(
-                            productName,
-                            category.getName()
-                    );
-
-            product.setImageUrl(imageUrl);
-        }
+        product.setImageUrl(cleanImageUrl(request.getImageUrl()));
 
         return productMapper.toResponse(product);
     }
