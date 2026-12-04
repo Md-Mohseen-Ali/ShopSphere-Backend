@@ -2,6 +2,7 @@ package com.shopsphere.ai.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.when;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -29,6 +30,11 @@ import com.shopsphere.ai.entity.User;
 import com.shopsphere.ai.enums.OrderStatus;
 import com.shopsphere.ai.enums.PaymentMethod;
 import com.shopsphere.ai.enums.PaymentStatus;
+import com.shopsphere.ai.enums.PasswordResetStatus;
+import com.shopsphere.ai.dto.auth.ResetPasswordRequest;
+import com.shopsphere.ai.entity.PasswordResetRequest;
+import com.shopsphere.ai.repository.PasswordResetRequestRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import com.shopsphere.ai.exception.BadRequestException;
 import com.shopsphere.ai.repository.CartRepository;
 import com.shopsphere.ai.repository.OrderRepository;
@@ -175,5 +181,47 @@ class PaymentServiceWorkflowTest {
         order.setStatus(OrderStatus.PLACED);
         order.setTotalAmount(new BigDecimal("1499.00"));
         return order;
+    }
+}
+
+@ExtendWith(MockitoExtension.class)
+class PasswordResetSessionInvalidationTest {
+
+    @Mock private UserRepository userRepository;
+    @Mock private PasswordResetRequestRepository passwordResetRequestRepository;
+    @Mock private PasswordEncoder passwordEncoder;
+
+    @InjectMocks private PasswordResetService passwordResetService;
+
+    @Test
+    void approvedPasswordResetIncrementsSessionVersion() {
+        User user = new User();
+        user.setUserId(7L);
+        user.setEmail("customer@example.com");
+        user.setPhoneNumber("9876543210");
+        user.setPassword("old-hash");
+        user.setSessionVersion(0);
+
+        PasswordResetRequest approvedRequest = new PasswordResetRequest();
+        approvedRequest.setResetId(55L);
+        approvedRequest.setUser(user);
+        approvedRequest.setStatus(PasswordResetStatus.APPROVED);
+
+        ResetPasswordRequest request = new ResetPasswordRequest();
+        request.setResetId(55L);
+        request.setEmail("customer@example.com");
+        request.setPhoneNumber("9876543210");
+        request.setNewPassword("new-password");
+
+        when(passwordResetRequestRepository.findById(55L))
+            .thenReturn(Optional.of(approvedRequest));
+        when(passwordEncoder.encode("new-password"))
+            .thenReturn("new-hash");
+
+        passwordResetService.resetPassword(request);
+
+        assertEquals("new-hash", user.getPassword());
+        assertEquals(1, user.getSessionVersion());
+        assertEquals(PasswordResetStatus.USED, approvedRequest.getStatus());
     }
 }
