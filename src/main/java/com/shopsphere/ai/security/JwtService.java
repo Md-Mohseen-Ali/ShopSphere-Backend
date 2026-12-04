@@ -41,6 +41,8 @@ public class JwtService {
                 .subject(user.getEmail())
                 .claim("userId", user.getUserId())
                 .claim("role", user.getRole().name())
+                .claim("sessionVersion",
+                        user.getSessionVersion() == null ? 0 : user.getSessionVersion())
                 .issuedAt(now)
                 .expiration(expiration)
                 .signWith(signingKey)
@@ -82,5 +84,10 @@ public class JwtService {
 
     public Date extractExpiration(String token) {
         return extractAllClaims(token).getExpiration();
+    }
+
+    public int extractSessionVersion(String token) {
+        Object value = extractAllClaims(token).get("sessionVersion");
+        return value instanceof Number number ? number.intValue() : 0;
     }
 }
