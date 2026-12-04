@@ -219,7 +219,7 @@ src/
 * Payment is currently simulated. The customer can choose a simulated success or failure; no card, UPI, or bank transaction is performed.
 * Recommendations are based on product views and preferred category counts. There is no trained AI/ML model.
 * Product image URL validation checks the URL format, not whether the remote image exists or depicts the correct product.
-* Approved password resets increment a per-user session version, invalidating previously issued JWTs. Existing databases need the nullable `SESSION_VERSION` column before production validation can pass.
+* Approved password resets increment a per-user session version, invalidating previously issued JWTs. Existing Oracle databases must apply `db/manual/001_add_session_version.sql` before production validation can pass.
 * Reviews require a delivered order with a successful payment.
 
 ## 🔐 Authentication Flow
@@ -386,7 +386,7 @@ For production deployments, configure these values through environment variables
 
 Required environment variables are `DB_PASSWORD`, `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_PHONE`, and `ADMIN_NAME`. Set `DB_URL`, `DB_USERNAME`, `CORS_ALLOWED_ORIGINS`, and `PORT` for the target environment. Use a strong Base64 JWT key containing at least 256 bits of key material.
 
-For production, set `SPRING_PROFILES_ACTIVE=prod`, configure `CORS_ALLOWED_ORIGINS` to the exact deployed frontend origin(s), and prepare the database schema before startup. The production profile uses Hibernate `validate`; this repository does not yet contain a complete Flyway migration history, so do not point it at an empty production database.
+For production, set `SPRING_PROFILES_ACTIVE=prod`, configure `CORS_ALLOWED_ORIGINS` to the exact deployed frontend origin(s), apply the SQL update in `db/manual/001_add_session_version.sql` to an existing Oracle schema, and prepare the remaining database schema before startup. The production profile uses Hibernate `validate`; this repository does not yet contain a complete Flyway migration history, so do not point it at an empty production database.
 
 ## 🚀 Installation
 
