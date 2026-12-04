@@ -56,6 +56,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             UserDetails userDetails =
                     userDetailsService.loadUserByUsername(email);
 
+            if (userDetails instanceof ShopSphereUserDetails shopSphereUser
+                    && jwtService.extractSessionVersion(token)
+                            != shopSphereUser.getSessionVersion()) {
+                filterChain.doFilter(request, response);
+                return;
+            }
+
             if (userDetails.isEnabled()) {
 
                 UsernamePasswordAuthenticationToken authentication =
