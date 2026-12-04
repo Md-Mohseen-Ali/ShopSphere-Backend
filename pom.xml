@@ -9,10 +9,10 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.shopsphere</groupId>
-	<artifactId>shopsphere-ai</artifactId>
+	<artifactId>shopsphere-backend</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>shopsphere-ai</name>
-	<description>shopsphere-ai-based-web-application</description>
+	<name>shopsphere-backend</name>
+	<description>Spring Boot REST API for the ShopSphere e-commerce application</description>
 	<url/>
 	<licenses>
 		<license/>
