@@ -5,6 +5,8 @@ import java.util.UUID;
 
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.shopsphere.ai.dto.payment.PaymentResponse;
@@ -28,6 +30,9 @@ public class PaymentService {
     private final PaymentRepository paymentRepository;
     private final OrderRepository orderRepository;
     private final UserRepository userRepository;
+
+    @PersistenceContext
+    private EntityManager entityManager;
 
     @Transactional
     public PaymentResponse processPayment(Long orderId, PaymentMethod paymentMethod) {
@@ -158,8 +163,11 @@ public class PaymentService {
                 payment.getOrder().getOrderId(), user.getUserId())
             .orElseThrow(() -> new BadRequestException("Payment not found"));
 
-        payment = paymentRepository.findById(paymentId)
-            .orElseThrow(() -> new BadRequestException("Payment not found"));
+        // The payment was read before acquiring the order lock. Refresh both
+        // managed entities after the lock is acquired to avoid stale state
+        // when cancellation and payment simulation race.
+        entityManager.refresh(order);
+        entityManager.refresh(payment);
 
         if (order.getStatus() != OrderStatus.PLACED) {
             throw new BadRequestException(
