@@ -54,6 +54,7 @@ public class AdminCustomerService {
         }
 
         user.setStatus(AccountStatus.BLOCKED);
+        user.invalidateSessions();
 
         return toResponse(user);
     }
@@ -85,6 +86,7 @@ public class AdminCustomerService {
         }
 
         user.setStatus(AccountStatus.ACTIVE);
+        user.invalidateSessions();
 
         return customerMapper.toResponse(user);
     }
