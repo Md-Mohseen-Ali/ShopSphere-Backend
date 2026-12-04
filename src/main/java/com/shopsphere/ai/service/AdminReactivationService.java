@@ -54,6 +54,7 @@ public class AdminReactivationService {
         User customer = request.getUser();
 
         customer.setStatus(AccountStatus.ACTIVE);
+        customer.invalidateSessions();
 
         request.setStatus(
                 ReactivationRequestStatus.APPROVED
