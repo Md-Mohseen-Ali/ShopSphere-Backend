@@ -219,6 +219,8 @@ src/
 * Payment is currently simulated. The customer can choose a simulated success or failure; no card, UPI, or bank transaction is performed.
 * Recommendations are based on product views and preferred category counts. There is no trained AI/ML model.
 * Product image URL validation checks the URL format, not whether the remote image exists or depicts the correct product.
+* Approved password resets increment a per-user session version, invalidating previously issued JWTs. Existing databases need the nullable `SESSION_VERSION` column before production validation can pass.
+* Reviews require a delivered order with a successful payment.
 
 ## 🔐 Authentication Flow
 
