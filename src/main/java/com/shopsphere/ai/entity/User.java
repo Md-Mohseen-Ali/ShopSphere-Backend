@@ -59,11 +59,18 @@ public class User {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
+    // Nullable for existing database rows; absent values are treated as version 0.
+    @Column(name = "session_version")
+    private Integer sessionVersion;
+
     @PrePersist
     protected void onCreate() {
         LocalDateTime now = LocalDateTime.now();
         createdAt = now;
         updatedAt = now;
+        if (sessionVersion == null) {
+            sessionVersion = 0;
+        }
     }
 
     @PreUpdate
