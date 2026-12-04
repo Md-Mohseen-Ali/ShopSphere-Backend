@@ -120,6 +120,12 @@ public class PasswordResetService {
                 )
         );
 
+        // Invalidate every JWT issued before this password reset.
+        int currentSessionVersion = user.getSessionVersion() == null
+                ? 0
+                : user.getSessionVersion();
+        user.setSessionVersion(currentSessionVersion + 1);
+
         request.setStatus(PasswordResetStatus.USED);
         request.setUsedAt(LocalDateTime.now());
     }
