@@ -120,6 +120,9 @@ public class PasswordResetService {
                 )
         );
 
+        // Invalidate every JWT issued before this password reset.
+        user.invalidateSessions();
+
         request.setStatus(PasswordResetStatus.USED);
         request.setUsedAt(LocalDateTime.now());
     }

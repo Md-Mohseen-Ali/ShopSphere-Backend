@@ -14,6 +14,8 @@ import com.shopsphere.ai.dto.review.UpdateReviewRequest;
 import com.shopsphere.ai.entity.Product;
 import com.shopsphere.ai.entity.Review;
 import com.shopsphere.ai.entity.User;
+import com.shopsphere.ai.enums.OrderStatus;
+import com.shopsphere.ai.enums.PaymentStatus;
 import com.shopsphere.ai.exception.BadRequestException;
 import com.shopsphere.ai.repository.OrderRepository;
 import com.shopsphere.ai.repository.ProductRepository;
@@ -48,9 +50,11 @@ public class ReviewService {
 
         boolean purchased =
                 orderRepository
-                        .existsByUser_UserIdAndItems_Product_ProductId(
+                        .existsVerifiedPurchase(
                                 user.getUserId(),
-                                productId
+                                productId,
+                                OrderStatus.DELIVERED,
+                                PaymentStatus.SUCCESS
                         );
 
         if (!purchased) {

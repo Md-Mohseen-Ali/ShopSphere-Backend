@@ -1,18 +1,18 @@
-# 🛍️ ShopSphere AI - Backend
+# ShopSphere — E-Commerce Backend
 
-# AI-Powered E-Commerce REST API
+# E-Commerce REST API
 
-A secure, scalable, and production-oriented backend for the **ShopSphere AI** e-commerce platform, built with **Java** and **Spring Boot**.
+A layered Spring Boot backend for the **ShopSphere** e-commerce platform, built with **Java** and **Spring Boot**.
 
 ---
 
 ## 📖 Overview
 
-ShopSphere AI Backend provides the REST APIs and business logic that power the ShopSphere AI e-commerce platform.
+ShopSphere Backend provides the REST APIs and business logic that power the ShopSphere e-commerce platform.
 
 The backend handles authentication, authorization, customer management, product management, cart and wishlist operations, order processing, order tracking, and administrative operations.
 
-The application follows a layered architecture to maintain a clean separation between API controllers, business services, data access, security, and persistence.
+The application follows a layered architecture to maintain a clean separation between API controllers, business services, data access, security, and persistence. Product images are explicitly supplied by an administrator as HTTP(S) URLs; the backend does not guess images from external product catalogues.
 
 ---
 
@@ -72,6 +72,8 @@ The application follows a layered architecture to maintain a clean separation be
 * Order Details
 * Order Status Management
 * Order Tracking
+* Simulated payment attempts (not a real payment gateway)
+* Browsing-history/category-based product suggestions (rule-based, not ML)
 * Order Validation
 
 ### 👨‍💼 Administration
@@ -82,6 +84,13 @@ The application follows a layered architecture to maintain a clean separation be
 * 🏷️ Category Management
 * 📋 Order Management
 * 🔐 Role-based Admin Authorization
+
+### 🖼️ Product Image Handling
+
+* Admin-managed image URL on product create/edit
+* HTTP(S) URL validation
+* Frontend fallback image when a remote image cannot load
+* Remote URL availability and visual correctness still require catalogue QA
 
 ### 🛡️ Backend Quality
 
@@ -115,7 +124,7 @@ The application follows a layered architecture to maintain a clean separation be
 
 ## 🏗️ Application Architecture
 
-ShopSphere AI follows a layered backend architecture:
+ShopSphere follows a layered backend architecture:
 
 ```text
 Client / React Frontend
@@ -205,9 +214,17 @@ src/
 
 ---
 
+## 🧾 Important scope notes
+
+* Payment is currently simulated. The customer can choose a simulated success or failure; no card, UPI, or bank transaction is performed.
+* Recommendations are based on product views and preferred category counts. There is no trained AI/ML model.
+* Product image URL validation checks the URL format, not whether the remote image exists or depicts the correct product.
+* Approved password resets increment a per-user session version, invalidating previously issued JWTs. Existing Oracle databases must apply `db/manual/001_add_session_version.sql` before production validation can pass.
+* Reviews require a delivered order with a successful payment.
+
 ## 🔐 Authentication Flow
 
-ShopSphere AI uses **JWT-based authentication** with Spring Security.
+ShopSphere uses **JWT-based authentication** with Spring Security.
 
 ```text
 User
@@ -263,7 +280,7 @@ Business Logic
 
 ## 👥 Role-Based Authorization
 
-ShopSphere AI supports role-based access control.
+ShopSphere supports role-based access control.
 
 Typical roles include:
 
@@ -278,7 +295,7 @@ Administrative endpoints are protected using Spring Security authorization rules
 
 ## 🗄️ Database
 
-ShopSphere AI uses **Oracle Database** for persistent data storage.
+ShopSphere uses **Oracle Database** for persistent data storage.
 
 Major data domains include:
 
@@ -329,12 +346,18 @@ src/main/resources/application.properties
 Typical configuration includes:
 
 ```properties
-spring.datasource.url=jdbc:oracle:thin:@localhost:1521/XEPDB1
-spring.datasource.username=USERNAME
-spring.datasource.password=PASSWORD
+DB_URL=jdbc:oracle:thin:@localhost:1521/XEPDB1
+DB_USERNAME=shopsphere
+DB_PASSWORD=your-local-password
+JWT_SECRET=base64-encoded-secret-of-at-least-256-bits
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=your-admin-password
+ADMIN_PHONE=9876543210
+ADMIN_NAME=ShopSphere Admin
+CORS_ALLOWED_ORIGINS=http://localhost:5173
 
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=false
+# Local development defaults to JPA_DDL_AUTO=update.
+# Production profile uses validate and requires a prepared schema.
 ```
 
 JWT configuration should also be provided through environment-specific configuration rather than hardcoding production secrets.
@@ -359,6 +382,12 @@ For production deployments, configure these values through environment variables
 
 ---
 
+## ⚙️ Environment configuration
+
+Required environment variables are `DB_PASSWORD`, `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_PHONE`, and `ADMIN_NAME`. Set `DB_URL`, `DB_USERNAME`, `CORS_ALLOWED_ORIGINS`, and `PORT` for the target environment. Use a strong Base64 JWT key containing at least 256 bits of key material.
+
+For production, set `SPRING_PROFILES_ACTIVE=prod`, configure `CORS_ALLOWED_ORIGINS` to the exact deployed frontend origin(s), apply the SQL update in `db/manual/001_add_session_version.sql` to an existing Oracle schema, and prepare the remaining database schema before startup. The production profile uses Hibernate `validate`; this repository does not yet contain a complete Flyway migration history, so do not point it at an empty production database.
+
 ## 🚀 Installation
 
 ### Clone the Repository
@@ -377,13 +406,7 @@ cd ShopSphere-Backend
 
 Make sure Oracle Database is running and create/configure the required database user.
 
-Update:
-
-```text
-src/main/resources/application.properties
-```
-
-with your database configuration.
+Create a local `.env` in the backend process environment (do not commit it) with the variables shown in the configuration example below. The application reads database, JWT, initial-admin, CORS, and port configuration from environment variables.
 
 ### Build the Project
 
@@ -447,7 +470,7 @@ Tests can cover:
 
 ## 🔗 Frontend Repository
 
-The ShopSphere AI frontend is built using **React.js and Vite**.
+The ShopSphere frontend is built using **React.js and Vite**.
 
 Frontend Repository:
 

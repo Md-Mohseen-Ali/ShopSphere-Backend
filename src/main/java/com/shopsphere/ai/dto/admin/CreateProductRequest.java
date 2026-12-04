@@ -6,6 +6,7 @@ import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
@@ -41,4 +42,8 @@ public class CreateProductRequest {
 
     @NotNull(message = "Category ID is required")
     private Long categoryId;
+
+    @Size(max = 1000, message = "Image URL cannot exceed 1000 characters")
+    @Pattern(regexp = "^(https?://\\S+)?$", message = "Image URL must be an HTTP or HTTPS URL")
+    private String imageUrl;
 }

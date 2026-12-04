@@ -9,10 +9,10 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.shopsphere</groupId>
-	<artifactId>shopsphere-ai</artifactId>
+	<artifactId>shopsphere-backend</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>shopsphere-ai</name>
-	<description>shopsphere-ai-based-web-application</description>
+	<name>shopsphere-backend</name>
+	<description>Spring Boot REST API for the ShopSphere e-commerce application</description>
 	<url/>
 	<licenses>
 		<license/>
@@ -62,6 +62,11 @@
 			<groupId>org.projectlombok</groupId>
 			<artifactId>lombok</artifactId>
 			<optional>true</optional>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
